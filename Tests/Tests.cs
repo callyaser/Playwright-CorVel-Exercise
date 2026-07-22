@@ -16,6 +16,5 @@ public class Tests : UIBaseTest
     public async Task Test1()
     {
        await Page.GotoAsync(ConfigReader.AppSettings.BaseUrl);
-       await Page.FillAsync("dfsfd","fsd");
     }
 }
