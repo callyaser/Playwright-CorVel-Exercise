@@ -15,17 +15,37 @@ public abstract class UIBaseTest
     {
         var browser = await BrowserManager.GetBrowserAsync();
         Context = await browser.NewContextAsync();
+        await Context.Tracing.StartAsync(new()
+        {
+            Screenshots = true,
+            Snapshots = true,
+            Sources = true
+        });
         Page = await Context.NewPageAsync();
     }
 
     [TearDown]
     public async Task TestTearDown()
     {
-        if(TestContext.CurrentContext.Result.Outcome.Status == TestStatus.Failed)
+        try
         {
-            await ScreenshotHelper.CaptureAsync(Page);
-        }
+            if (TestContext.CurrentContext.Result.Outcome.Status == TestStatus.Failed)
+            {
+                await ScreenshotHelper.CaptureAsync(Page);
 
-        await Context.CloseAsync();
+                await Context.Tracing.StopAsync(new()
+                {
+                    Path = $"Traces/{TestContext.CurrentContext.Test.Name}.zip"
+                });
+            }
+            else
+            {
+                await Context.Tracing.StopAsync();
+            }
+        }
+        finally
+        {
+            await Context.CloseAsync();
+        }
     }
 }
